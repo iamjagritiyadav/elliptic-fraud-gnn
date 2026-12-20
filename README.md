@@ -1,5 +1,5 @@
 # Elliptic Sentinel
-
+https://blockchain-fraud-detection.streamlit.app/
 **Graph Neural Network-Based Cryptocurrency Fraud Detection**
 
 Elliptic Sentinel is an end-to-end research and ML-engineering project
