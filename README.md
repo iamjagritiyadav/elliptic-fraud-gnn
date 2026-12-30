@@ -1,236 +1,230 @@
+<div align="center">
+
 # Elliptic Sentinel
-https://blockchain-fraud-detection.streamlit.app/
 
-**Graph Neural Network-Based Cryptocurrency Fraud Detection**
+### Graph Neural Network-Based Cryptocurrency Fraud Detection
 
-Elliptic Sentinel is an end-to-end research and ML-engineering project
-for identifying illicit Bitcoin transactions in the Elliptic transaction
-graph. It compares a tabular XGBoost baseline with two graph-learning
-approaches---GCN and directed GraphSAGE---and evaluates both
-conventional classification and a fixed-capacity alerting workflow.
+*Exploring illicit transaction patterns through graph learning, temporal evaluation and intelligent risk prioritization.*
 
-> **Research status:** Models have been trained and evaluated, the
-> dashboard and evaluation pipeline are implemented, and the automated
-> test suite passes. Test-set analyses have been used during
-> development; the test set is therefore exploratory, not an untouched
-> final holdout.
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![PyG](https://img.shields.io/badge/PyTorch%20Geometric-3C2179?style=for-the-badge)
+![XGBoost](https://img.shields.io/badge/XGBoost-EC6B23?style=for-the-badge)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
-## Project highlights
+![Domain](https://img.shields.io/badge/Domain-Blockchain%20%26%20Graph%20ML-green)
+![Transactions](https://img.shields.io/badge/Transactions-203%2C769-blue)
+![Models](https://img.shields.io/badge/ML%20Models-3-blue)
+![Status](https://img.shields.io/badge/Status-Research%20Prototype-success)
 
--   Temporal train, validation, and test partitions across 49 time
-    steps.
--   Three model families: XGBoost, Graph Convolutional Network (GCN),
-    and directed GraphSAGE.
--   Validation-only threshold calibration and a deterministic top-1%
-    alert-capacity evaluation.
--   Unknown-label transactions retained as graph context but excluded
-    from supervised targets and labelled metrics.
--   Multi-seed evaluation for GCN and GraphSAGE (seeds 42--46).
--   Streamlit dashboard for project overview, model performance,
-    methodology, and limitations.
--   Automated tests covering data splits, graph construction, training
-    utilities, model behavior, and evaluation.
+[**Live Application**](https://blockchain-fraud-detection.streamlit.app/)
 
-## Dataset
+</div>
 
-The Elliptic dataset contains:
+---
 
-  Item                              Count
-  ----------------------------- ---------
-  Transactions (nodes)            203,769
-  Directed payment-flow edges     234,355
-  Input features                      165
-  Time steps                           49
+## 1. Overview
 
-The 165 features comprise 93 local features and 72 aggregated features.
-Labels are encoded as:
+Elliptic Sentinel is a graph-based machine learning research platform designed to identify potentially illicit Bitcoin transactions using the Elliptic transaction dataset.
 
--   `1` --- illicit
--   `0` --- licit
--   `-1` --- unknown
+The system compares a tabular **XGBoost** baseline with two graph neural network architectures: a **Graph Convolutional Network (GCN)** and **Directed GraphSAGE**. Rather than treating transactions solely as independent records, the graph models learn from their payment-flow relationships.
 
-Unknown labels are not supervised targets and are not included in
-labelled evaluation metrics. They remain available as graph context
-where the evaluation protocol permits.
+The platform explores applications in blockchain risk analysis, fraud detection and capacity-constrained transaction investigation through an interactive research dashboard.
 
-## Temporal evaluation protocol
+**Keywords:** Graph Neural Networks, GraphSAGE, Blockchain Analytics, Fraud Detection, Temporal Machine Learning.
 
-  ----------------------------------------------------------------------------------
-  Partition    Time steps   Transactions   Labelled    Illicit      Licit    Unknown
-  ------------ ---------- -------------- ---------- ---------- ---------- ----------
-  Train             1--29        120,804     26,381      2,871     23,510     94,423
+---
 
-  Validation       30--34         15,461      3,513        591      2,922     11,948
+## 2. Core Capabilities
 
-  Test             35--49         67,504     16,670      1,083     15,587     50,834
-  ----------------------------------------------------------------------------------
+| Module | Functionality |
+|---|---|
+| Transaction Graph | Directed payment-flow graph with 203,769 transaction nodes |
+| Fraud Classification | XGBoost, GCN and Directed GraphSAGE models |
+| Temporal Evaluation | Chronological training, validation and exploratory testing |
+| Class Imbalance Handling | Weighted training and exclusion of unknown labels from supervised targets |
+| Risk Prioritization | Fixed top-1% alert selection across all transactions in the evaluation period |
+| Transaction Prediction | Retrospective GraphSAGE prediction for an existing Elliptic transaction ID |
+| Model Analytics | Performance comparisons, precision, recall, F1 and ranking metrics |
+| Research Dashboard | Dataset overview, model results, prediction and methodology |
 
-The feature scaler is fitted on training rows only. Validation is used
-for model and threshold selection. The test partition is evaluated after
-selection and calibration; however, it has already been inspected during
-development, so reported test results are exploratory.
+---
 
-**Important protocol limitation:** This is period-level transductive
-evaluation, not per-transaction online prediction. A period's graph view
-can include transactions from that same period, including transactions
-later in the period. Train-only scaling does not remove any global or
-future information that may already be encoded in the original dataset's
-aggregated features.
+## 3. System Architecture
 
-## Models and current results
+```mermaid
+flowchart LR
+    A["Elliptic Transaction Dataset"] --> B["Data Preprocessing"]
+    B --> C["Temporal Data Split"]
+    C --> D["Tabular Features"]
+    C --> E["Transaction Graph"]
+    D --> F["XGBoost"]
+    E --> G["GCN — Undirected"]
+    E --> H["Directed GraphSAGE"]
+    F --> I["Transaction Risk Scores"]
+    G --> I
+    H --> I
+    I --> J["Validation Threshold Selection"]
+    J --> K["Exploratory Evaluation"]
+    I --> K
+    I --> L["Top-1% Alert Ranking"]
+    K --> M["Research Dashboard"]
+    L --> M
 
-### Threshold-free test performance
-
-  Model                  Average Precision (AP)           ROC-AUC
-  -------------------- ------------------------ -----------------
-  XGBoost                                0.5209            0.8849
-  GCN                           0.4823 ± 0.0476   0.8628 ± 0.0144
-  Directed GraphSAGE            0.3751 ± 0.0413   0.8740 ± 0.0048
-
-GCN and GraphSAGE values are mean ± standard deviation across five seeds
-(42--46). XGBoost is a single selected baseline, so its result does not
-have a comparable multi-seed variability estimate.
-
-### Fixed-capacity evaluation: top 1%
-
-The alerting evaluation ranks all 67,504 transactions in the test period
-and selects exactly 676 (1%). Selection is based on model scores and
-transaction identifiers, not labels. Labelled metrics are then
-calculated only for selected transactions with known labels.
-
-  -----------------------------------------------------------------------
-  Model            Precision         Recall             F1       Accuracy
-  ----------- -------------- -------------- -------------- --------------
-  XGBoost             0.0000         0.0000         0.0000         0.9325
-
-  GCN               0.7882 ±       0.1256 ±       0.2166 ±       0.9410 ±
-                      0.0606         0.0136         0.0226         0.0014
-
-  Directed          0.4336 ±       0.0325 ±       0.0603 ±       0.9343 ±
-  GraphSAGE           0.0931         0.0067         0.0121         0.0011
-  -----------------------------------------------------------------------
-
-Under this fixed 1% alert budget, GCN has the strongest reported
-precision, recall, and F1 among these evaluated models. This result is
-specific to the current dataset, split, graph construction, and
-evaluation protocol; it should not be interpreted as evidence of
-production performance.
-
-The XGBoost row reports the selected baseline score output
-(`first_tree_score`). A separate all-51-tree score export was examined
-diagnostically and is not the selected baseline reported here.
-
-### Threshold selection
-
-The F1 decision threshold is selected using labelled validation targets
-only and then frozen for test evaluation. The top-1% alert selector is a
-separate capacity-based evaluation: it ranks all test-period
-transactions by score, selects exactly `ceil(0.01 × N)` alerts, and
-resolves score ties deterministically using ascending string
-representation of transaction ID.
-
-## Repository layout
-
-``` text
-elliptic-fraud-gnn/
-├── app/
-│   └── main.py
-├── artifacts/
-│   ├── gcn/
-│   ├── gnn/
-│   ├── xgboost_baseline_metadata.json
-│   ├── xgboost_baseline_metrics.json
-│   └── xgboost_transaction_scores.csv
-├── docs/
-│   └── decisions.md
-├── src/
-│   └── elliptic_fraud/
-│       ├── evaluation/
-│       ├── models/
-│       └── training/
-├── tests/
-├── params.yaml
-└── pyproject.toml
+    style A fill:#F1F5F9,stroke:#64748B,color:#334155
+    style B fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
+    style C fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E
+    style D fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E
+    style E fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E
+    style F fill:#EDE9FE,stroke:#8B5CF6,color:#4C1D95
+    style G fill:#EDE9FE,stroke:#8B5CF6,color:#4C1D95
+    style H fill:#EDE9FE,stroke:#8B5CF6,color:#4C1D95
+    style I fill:#FEF3C7,stroke:#D97706,color:#78350F
+    style J fill:#FEF3C7,stroke:#D97706,color:#78350F
+    style K fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    style L fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    style M fill:#D1FAE5,stroke:#059669,color:#064E3B
 ```
 
-The exact contents of `artifacts/` depend on which training and
-evaluation outputs have been generated locally.
+---
 
-## Run the project
+## 4. Dataset and Model Development
 
-Commands below assume the repository root and an activated Python
-virtual environment.
+The project uses the **Elliptic Bitcoin transaction dataset**, where nodes represent transactions, edges represent directed payment flows and labels indicate licit, illicit or unknown status.
 
-Install the project dependencies using the repository's configured
-environment workflow. Then run the automated test suite:
+| Dataset Metric | Value |
+|---|---:|
+| Transaction Nodes | 203,769 |
+| Directed Edges | 234,355 |
+| Input Features | 165 |
+| Local Features | 93 |
+| Aggregated Features | 72 |
+| Time Steps | 49 |
 
-``` bash
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python -m pytest -v
-```
+### Temporal Data Split
 
-**Current test status:** 103 passed, 0 failed. The run reported two
-PyTorch deprecation warnings originating from `torch.jit.script`; they
-did not cause test failures.
+| Partition | Time Steps | Transactions | Labelled | Illicit | Licit | Unknown |
+|---|---:|---:|---:|---:|---:|---:|
+| Training | 1–29 | 120,804 | 26,381 | 2,871 | 23,510 | 94,423 |
+| Validation | 30–34 | 15,461 | 3,513 | 591 | 2,922 | 11,948 |
+| Exploratory Test | 35–49 | 67,504 | 16,670 | 1,083 | 15,587 | 50,834 |
 
-Launch the Streamlit dashboard:
+Feature scaling is fitted on training rows only. Unknown labels remain available as graph context but are excluded from supervised targets and labelled metrics.
 
-``` bash
+### Model Architectures
+
+| Model | Architecture |
+|---|---|
+| XGBoost | Gradient-boosted tabular classification baseline |
+| GCN | Two graph convolutional layers, 64 hidden channels, undirected graph |
+| Directed GraphSAGE | Two message-passing layers, 64 hidden channels, separate incoming/outgoing aggregation and degree features |
+
+The graph models use weighted binary cross-entropy, Adam optimization, early stopping and five random seeds (42–46). Average precision is the primary validation selection metric.
+
+---
+
+## 5. Model Performance
+
+### Exploratory Test Evaluation
+
+| Model | Average Precision | ROC-AUC | F1 (Validation-Selected Threshold) |
+|---|---:|---:|---:|
+| XGBoost | **0.5209** | **0.8849** | **0.6732** |
+| GCN | 0.4823 ± 0.0476 | 0.8628 ± 0.0144 | 0.4993 ± 0.0452 |
+| Directed GraphSAGE | 0.3751 ± 0.0413 | 0.8740 ± 0.0048 | 0.4975 ± 0.0219 |
+
+### Fixed-Capacity Evaluation — Top 1%
+
+| Model | Labelled-Alert Precision | Recall | F1 | Accuracy |
+|---|---:|---:|---:|---:|
+| XGBoost | 0.0000 | 0.0000 | 0.0000 | 0.9325 |
+| GCN | 0.7882 ± 0.0606 | 0.1256 ± 0.0136 | 0.2166 ± 0.0226 | 0.9410 ± 0.0014 |
+| Directed GraphSAGE | 0.4336 ± 0.0931 | 0.0325 ± 0.0067 | 0.0603 ± 0.0121 | 0.9343 ± 0.0011 |
+
+The alert-ranking workflow selects **676 of 67,504 transactions** without consulting labels. Score ties are resolved using ascending string-form transaction IDs. Labelled-alert precision excludes unknown-label alerts; recall and accuracy use the known-label test population.
+
+- **XGBoost** achieves the strongest reported AP and ROC-AUC.
+- **GCN** achieves the strongest reported mean precision, recall and F1 under the fixed 1% alert budget.
+- **Directed GraphSAGE** explores the contribution of directed transaction relationships and degree features.
+
+*GCN and GraphSAGE results are mean ± standard deviation across five seeds. XGBoost is a single validation-selected baseline using its first-tree score. F1 thresholds are selected on labelled validation data and frozen before test evaluation. The test period was examined during development; these results are exploratory, not independent final-holdout performance.*
+
+---
+
+## 6. Technology Stack
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=python,pytorch,sklearn,github&perline=4" alt="Technology Stack"/>
+
+</div>
+
+| Technology | Application |
+|---|---|
+| Python | Data engineering and application logic |
+| PyTorch / PyTorch Geometric | Graph construction, GCN and GraphSAGE |
+| XGBoost | Tabular fraud classification |
+| Pandas / NumPy | Dataset preprocessing and feature engineering |
+| Scikit-learn | Feature scaling and model evaluation |
+| Streamlit | Interactive research dashboard |
+| Pytest | Automated software testing |
+
+---
+
+## 7. Application Interface
+
+The dashboard brings research results and retrospective transaction analysis into a single workspace:
+
+1. **Overview** — dataset statistics, temporal splits and model architecture.
+2. **Model Performance** — ranking metrics, threshold-based classification and fixed-capacity evaluation.
+3. **Transaction Prediction** — enter an existing Elliptic transaction ID to obtain a model score, predicted class and available dataset label using the saved seed-42 Directed GraphSAGE checkpoint.
+4. **Methodology & Limitations** — evaluation protocol, calibration and research scope.
+
+The application uses saved evaluation artifacts and the existing dataset. It does not score new or live blockchain transactions.
+
+---
+
+## 8. Deployment and Local Setup
+
+| Component | Implementation |
+|---|---|
+| Web Application | Streamlit |
+| Inference | Saved Directed GraphSAGE checkpoint, CPU |
+| Python Version | 3.11 |
+| Software Tests | 103 passed (previous documented run) |
+
+```bash
+git clone https://github.com/iamjagritiyadav/elliptic-fraud-gnn.git
+cd elliptic-fraud-gnn
+python -m pip install -e ".[dev]"
 streamlit run app/main.py
 ```
 
-The dashboard presents the project overview, model performance, and
-methodology/limitations. It is a research interface, not a live
-fraud-monitoring service.
+The prediction interface requires the saved checkpoint, processed transaction graph and scaled feature artifacts. Keep the repository's artifact paths intact.
 
-## Reproducibility and interpretation
+Run the test suite with:
 
--   GCN and directed GraphSAGE final runs use seeds 42--46.
--   Model and threshold selection use validation data, not test metrics.
--   Unknown labels are excluded from supervised loss targets and
-    labelled metric calculations.
--   The top-1% capacity is determined across all transactions, including
-    those with unknown labels.
--   Reported GCN and GraphSAGE summary metrics are mean ± standard
-    deviation across five seeds.
--   The XGBoost selected baseline is a single run and should not be
-    treated as a five-seed comparison.
--   The test set has been inspected during development. Do not describe
-    it as an untouched holdout.
+```bash
+python -m pytest -v
+```
 
-## Limitations and responsible use
+---
 
-1.  **Exploratory test results:** Repeated development inspection means
-    the test set is not an independent final holdout.
-2.  **Transductive graph setting:** Evaluation uses period-level graph
-    context and is not equivalent to strict real-time scoring at
-    transaction arrival.
-3.  **Source-feature leakage risk:** The original aggregated feature
-    construction may contain global or future-derived information.
-    Train-only scaling does not resolve this risk.
-4.  **Label coverage:** Most transactions have unknown labels. Labelled
-    metrics describe only the known-label subset.
-5.  **Model comparison:** XGBoost is a single selected baseline, while
-    GCN and GraphSAGE results aggregate five seeds.
-6.  **No production claim:** The dashboard and evaluation workflow are
-    research tooling; the project has not established live operational
-    performance.
-7.  **Dataset licensing:** Verify the original dataset and source-paper
-    licence terms before redistributing data or derived files.
+## 9. Research Scope
 
-## Future work
+This project is a retrospective research prototype. The original test period was inspected during development, period-level graph views can include later transactions within the same period, and the source dataset's aggregated features may contain temporal information leakage. Unknown labels limit the interpretation of reported metrics.
 
--   Validate feature provenance and investigate source-level temporal
-    leakage.
--   Add a genuinely untouched, prospectively defined evaluation period.
--   Extend robustness analysis across temporal windows and class
-    prevalence.
--   Add explainability and drift-monitoring analyses with documented
-    assumptions.
--   Strengthen deployment, API, and monitoring work before making any
-    production-readiness claim.
+Future research includes an untouched evaluation period, feature-provenance auditing, temporal robustness, explainability and drift monitoring. Verify the original dataset's licensing terms before redistribution.
 
-## Disclaimer
+Predictions should not be used as the sole basis for financial, compliance or enforcement decisions.
 
-This project is for academic and research purposes. Its predictions
-should not be used as the sole basis for financial, legal, or
-enforcement decisions.
+---
+
+<div align="center">
+
+### Elliptic Sentinel
+
+*Advancing blockchain risk research through graph intelligence and reproducible machine learning.*
+
+</div>
